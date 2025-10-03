@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.Caching.SqlServer;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using ZiggyCreatures.Caching.Fusion;
 using ZiggyCreatures.Caching.Fusion.Serialization.SystemTextJson;
@@ -12,11 +13,17 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddFusionCache()
     .WithSerializer(new FusionCacheSystemTextJsonSerializer())
     .WithDistributedCache(
-        new RedisCache(new RedisCacheOptions
-        {
-            Configuration = builder.Configuration["RedisCache:Configuration"],
-            InstanceName = builder.Configuration["RedisCache:InstanceName"]
-        })
+        //new RedisCache(new RedisCacheOptions
+        //{
+        //    Configuration = builder.Configuration["RedisCache:Configuration"],
+        //    InstanceName = builder.Configuration["RedisCache:InstanceName"]
+        //})
+          new SqlServerCache(new SqlServerCacheOptions
+         {
+             ConnectionString = builder.Configuration.GetConnectionString("DefaultConnection"),
+             SchemaName = "dbo",
+             TableName = "CacheTable"
+         })
     ).AsHybridCache();
 
 var app = builder.Build();
